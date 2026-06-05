@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Bank Exam Quiz</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+}
+
+/* ========================= */
+/* TIMER AREA */
+/* ========================= */
+
+#timer-container{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:#f4f6f9;
+    padding-bottom:10px;
+}
+
+#timer{
+    background:#222;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.timer-buttons{
+    text-align:center;
+}
+
+#pauseBtn,
+#resumeBtn{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    margin:5px;
+}
+
+#pauseBtn{
+    background:#ff9800;
+    color:white;
+}
+
+#resumeBtn{
+    background:#28a745;
+    color:white;
+}
+
+.question{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.question h3{
+    margin-bottom:15px;
+}
+
+.option{
+    display:block;
+    padding:12px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.option:hover{
+    background:#f0f0f0;
+}
+
+.selected{
+    background:#cfe2ff;
+    border:2px solid #0d6efd;
+}
+
+.mark-btn{
+    margin-top:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#ff9800;
+    color:white;
+}
+
+.marked{
+    background:#ffcc80 !important;
+}
+
+.review-marked{
+    background:#e0e0e0 !important;
+    border:2px solid #9e9e9e;
+}
+
+.clear-btn{
+    margin-top:10px;
+    margin-left:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#dc3545;
+    color:white;
+}
+
+.submit-btn{
+    width:100%;
+    padding:15px;
+    font-size:20px;
+    border:none;
+    border-radius:10px;
+    background:#28a745;
+    color:white;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+.result-box{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.review-btn{
+    padding:12px 20px;
+    margin-top:20px;
+    border:none;
+    border-radius:10px;
+    background:#007bff;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.review-question{
+    background:white;
+    padding:20px;
+    margin:20px 0;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.wrong{
+    color:red;
+    font-weight:bold;
+}
+
+.unanswered{
+    color:orange;
+    font-weight:bold;
+}
+
+.correct-answer{
+    background:#d4edda;
+    padding:10px;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+.disabled-option{
+    pointer-events:none;
+    opacity:0.6;
+}
+
+.disabled-btn{
+    opacity:0.6;
+    cursor:not-allowed;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Bank Exam MCQ Quiz</h1>
+
+<!-- ========================= -->
+<!-- TIMER -->
+<!-- ========================= -->
+
+<div id="timer-container">
+
+    <div id="timer">
+        Time Left: 20:00
+    </div>
+
+    <div class="timer-buttons">
+
+        <button id="pauseBtn" onclick="pauseTimer()">
+            Pause
+        </button>
+
+        <button id="resumeBtn" onclick="resumeTimer()" disabled>
+            Resume
+        </button>
+
+    </div>
+
+</div>
+
+<div id="quiz"></div>
+
+<button class="submit-btn" onclick="submitQuiz()">
+Submit Quiz
+</button>
+
+</div>
+
+<script>
+
+// ===============================
+// QUESTIONS AREA
+// ===============================
+
+const questions = [
+
+{q:"Vice President (VP) C. P. Radhakrishnan recently released a book authored by Sudha Murty that explores India's history through murals displayed in the Parliament complex. What is the exact title of this publication?", options:["India Through Parliamentary Paintings","Tides of Time: Bharat’s History through Murals in Parliament","Murals of Democracy: India's Parliamentary Heritage","Echoes of Bharat: History on Parliament Walls"], answer:1},
+
+{q:"The book 'Tides of Time: Bharat’s History through Murals in Parliament', released by Vice President C. P. Radhakrishnan, was published by which institution?", options:["Ministry of Culture","Publications Division, Government of India","Lok Sabha Secretariat","Parliament Museum Society"], answer:2},
+
+{q:"The recently released book 'Tides of Time: Bharat’s History through Murals in Parliament' documents a significant collection of mural panels. How many mural panels are covered in the book?", options:["108","116","124","132"], answer:2},
+
+{q:"Which of the following author–book pairs is correctly matched with the work released by Vice President C. P. Radhakrishnan?", options:["Tushar Mehta — The Lawful and the Awful","Sudha Murty — Tides of Time: Bharat’s History through Murals in Parliament","Manoj Mukund Naravane — A Road Well Travelled","Chandan Negi — Better Never Stops"], answer:1},
+
+{q:"Former Central Bureau of Investigation (CBI) Director Raghava Krishnaswami (R.K.) Raghavan is the author of the autobiography whose updated edition was recently released by R. T. Chari. What is the title of the autobiography?", options:["A Life in Service","Roads Less Travelled","A Road Well Travelled","Journey Through Investigation"], answer:2},
+
+{q:"The updated edition of the autobiography 'A Road Well Travelled' was released at an event held in which city of Tamil Nadu?", options:["Coimbatore","Madurai","Tiruchirappalli","Chennai"], answer:3},
+
+{q:"Who received the first copy of the updated edition of 'A Road Well Travelled' authored by former CBI Director R.K. Raghavan?", options:["Rekha Sharma, NCW","Nandini Azad, Indian Cooperative Network for Women (ICNW)","Smriti Irani, Ministry of Women and Child Development","Shobhana Kamineni, FICCI"], answer:1},
+
+{q:"The original edition of 'A Road Well Travelled' was published in 2020 by which publishing house?", options:["HarperCollins India","Rupa Publications","Penguin Random House India","Westland Publications"], answer:3},
+
+{q:"Former Chief of Army Staff (COAS) General Manoj Mukund Naravane launched a book titled 'The Curious and the Classified: Unearthing Military Myths and Mysteries.' During which period did he serve as the 28th Chief of Army Staff?", options:["2018–2021","2019–2022","2020–2023","2021–2024"], answer:1},
+
+{q:"The book 'The Curious and the Classified: Unearthing Military Myths and Mysteries' primarily focuses on which of the following themes?", options:["India's defence procurement policies","Modern military technology and warfare economics","Myths, traditions, folklore, and lesser-known stories of the Indian armed forces","Military diplomacy and strategic alliances in Asia"], answer:2},
+
+{q:"In his book 'The Curious and the Classified,' former Army Chief Manoj Mukund Naravane traces the origins of which popular military cheer?", options:["Jai Hind","Bharat Mata Ki Jai","Durga Mata Ki Jai","Chak De Phatte"], answer:3},
+
+{q:"Which publishing house published General Manoj Mukund Naravane’s book 'The Curious and the Classified: Unearthing Military Myths and Mysteries'?", options:["Aleph Book Company","HarperCollins India","Rupa Publications","Pan Macmillan India"], answer:2},
+
+{q:"Union Home Minister Amit Shah, Ministry of Home Affairs (MHA), recently released two books authored by Tushar Mehta. Which of the following is one of those books?", options:["The Courtroom Chronicles","The Bench, the Bar, and the Bizarre","Justice Beyond Law","The Constitutional Journey"], answer:1},
+
+{q:"The books 'The Bench, the Bar, and the Bizarre' and 'The Lawful and the Awful' were released at which venue in New Delhi?", options:["Vigyan Bhawan","Constitution Club of India","Bharat Mandapam","India Habitat Centre"], answer:2},
+
+{q:"The books authored by Tushar Mehta primarily present which of the following?", options:["India's electoral reforms and constitutional amendments","Comparative legal systems across nations","Courtroom experiences, legal observations, and reflections from his professional journey in India’s judicial system","Historical evolution of the Supreme Court of India"], answer:2},
+
+{q:"Which publishing house brought out the books 'The Bench, the Bar, and the Bizarre' and 'The Lawful and the Awful' authored by Tushar Mehta?", options:["Bloomsbury India","Rupa Publications India","Simon & Schuster India","Westland Books"], answer:1},
+
+{q:"Governor Kavinder Gupta officially released the Dogri–Punjabi Dictionary authored by the late Chandan Negi. Kavinder Gupta is the Governor of which state?", options:["Punjab","Jammu & Kashmir","Himachal Pradesh","Haryana"], answer:2},
+
+{q:"The Dogri–Punjabi Dictionary release event was organized jointly by Punjabi Lekhak Sabha and which other organization?", options:["Sahitya Akademi","Jammu & Kashmir Academy of Art, Culture and Languages (JKAACL)","National Book Trust (NBT)","Dogri Sanstha Jammu"], answer:1},
+
+{q:"The Dogri–Punjabi Dictionary authored by Chandan Negi was released at K.L. Saigal Hall located in which city?", options:["Srinagar","Chandigarh","Shimla","Jammu"], answer:3},
+
+{q:"Former Federal Bank Chief Executive Officer (CEO) Shyam Srinivasan recently released his debut book 'Better Never Stops: Leadership Insights from Life’s Unscripted Moments.' The book draws leadership lessons primarily from which of the following areas?", options:["Public administration and diplomacy","Entrepreneurship and venture capital","Real-life corporate and sports experiences","Academic research and policy formulation"], answer:2}
+];
+
+// ===============================
+// VARIABLES
+// ===============================
+
+let userAnswers = new Array(questions.length).fill(null);
+
+let markedForReview = new Array(questions.length).fill(false);
+
+let submitted = false;
+
+// ===============================
+// LOAD QUIZ
+// ===============================
+
+function loadQuiz(){
+
+    const quizDiv = document.getElementById("quiz");
+
+    questions.forEach((question,index)=>{
+
+        const qDiv = document.createElement("div");
+
+        qDiv.classList.add("question");
+
+        qDiv.id = `question_${index}`;
+
+        qDiv.innerHTML = `
+        <h3>Q${index+1}. ${question.q}</h3>
+        `;
+
+        question.options.forEach((option,optIndex)=>{
+
+            const opt = document.createElement("div");
+
+            opt.classList.add("option");
+
+            opt.innerText = option;
+
+            opt.onclick = ()=>selectOption(index,optIndex,opt);
+
+            opt.id = `q${index}_opt${optIndex}`;
+
+            qDiv.appendChild(opt);
+
+        });
+
+        // MARK BUTTON
+
+        const markBtn = document.createElement("button");
+
+        markBtn.innerText = "Mark For Review";
+
+        markBtn.classList.add("mark-btn");
+
+        markBtn.onclick = ()=>toggleMark(index,markBtn);
+
+        qDiv.appendChild(markBtn);
+
+        // CLEAR BUTTON
+
+        const clearBtn = document.createElement("button");
+
+        clearBtn.innerText = "Clear";
+
+        clearBtn.classList.add("clear-btn");
+
+        clearBtn.onclick = ()=>clearAnswer(index);
+
+        qDiv.appendChild(clearBtn);
+
+        quizDiv.appendChild(qDiv);
+
+    });
+
+}
+
+// ===============================
+// SELECT OPTION
+// ===============================
+
+function selectOption(qIndex,optIndex,element){
+
+    if(submitted) return;
+
+    userAnswers[qIndex] = optIndex;
+
+    const options = document.querySelectorAll(`[id^="q${qIndex}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+    element.classList.add("selected");
+
+}
+
+// ===============================
+// MARK FOR REVIEW
+// ===============================
+
+function toggleMark(index,button){
+
+    markedForReview[index] = !markedForReview[index];
+
+    const questionBox = document.getElementById(`question_${index}`);
+
+    if(markedForReview[index]){
+
+        button.classList.add("marked");
+
+        button.innerText = "Marked For Review";
+
+        questionBox.classList.add("review-marked");
+
+    }else{
+
+        button.classList.remove("marked");
+
+        button.innerText = "Mark For Review";
+
+        questionBox.classList.remove("review-marked");
+
+    }
+
+}
+
+// ===============================
+// CLEAR ANSWER
+// ===============================
+
+function clearAnswer(index){
+
+    if(submitted) return;
+
+    userAnswers[index] = null;
+
+    const options = document.querySelectorAll(`[id^="q${index}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+}
+
+// ===============================
+// SUBMIT QUIZ
+// ===============================
+
+function submitQuiz(){
+
+    if(submitted) return;
+
+    submitted = true;
+
+    clearInterval(timer);
+
+    let score = 0;
+
+    let correctCount = 0;
+    let wrongCount = 0;
+    let unansweredCount = 0;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        if(userAns === null){
+
+            unansweredCount++;
+
+        }
+        else if(userAns === question.answer){
+
+            score += 1;
+            correctCount++;
+
+        }
+        else{
+
+            score -= 0.25;
+            wrongCount++;
+
+        }
+
+    });
+
+    let attempted = correctCount + wrongCount;
+
+    let accuracy = attempted > 0
+    ? ((correctCount/attempted)*100).toFixed(2)
+    : 0;
+
+    document.body.innerHTML = `
+
+    <div class="container">
+
+        <div class="result-box">
+
+            <h1>Quiz Submitted ✅</h1>
+
+            <h2>Total Score: ${score.toFixed(2)}</h2>
+
+            <h3>Correct Answers: ${correctCount}</h3>
+
+            <h3>Wrong Answers: ${wrongCount}</h3>
+
+            <h3>Unanswered Questions: ${unansweredCount}</h3>
+
+            <h3>Accuracy: ${accuracy}%</h3>
+
+            <button class="review-btn" onclick="reviewAnswers()">
+            Review Answers
+            </button>
+
+            <div id="reviewSection"></div>
+
+        </div>
+
+    </div>
+
+    `;
+
+}
+
+// ===============================
+// REVIEW ANSWERS
+// ===============================
+
+function reviewAnswers(){
+
+    const reviewSection = document.getElementById("reviewSection");
+
+    let html = `<h1 style="margin-top:40px;">Review Section</h1>`;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        let status = "";
+        let marks = "";
+
+        if(userAns === null){
+
+            status = `<span class="unanswered">Unanswered</span>`;
+            marks = `0 Marks`;
+
+        }
+        else if(userAns === question.answer){
+
+            status = `<span class="correct">Correct ✅</span>`;
+            marks = `+1 Mark`;
+
+        }
+        else{
+
+            status = `<span class="wrong">Wrong ❌</span>`;
+            marks = `-0.25 Mark`;
+
+        }
+
+        html += `
+
+        <div class="review-question">
+
+            <h3>Q${index+1}. ${question.q}</h3>
+
+            <p>${status}</p>
+
+            <p><b>Marks:</b> ${marks}</p>
+
+            <p>
+            <b>Your Answer:</b>
+            ${
+                userAns === null
+                ? "Not Attempted"
+                : question.options[userAns]
+            }
+            </p>
+
+            <div class="correct-answer">
+            <b>Correct Answer:</b>
+            ${question.options[question.answer]}
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+    reviewSection.innerHTML = html;
+
+}
+
+// ===============================
+// TIMER
+// ===============================
+
+let time = 1200;
+
+let timer;
+
+let isPaused = false;
+
+function startTimer(){
+
+    timer = setInterval(()=>{
+
+        if(!isPaused){
+
+            let minutes = Math.floor(time/60);
+
+            let seconds = time%60;
+
+            document.getElementById("timer").innerText =
+            `Time Left: ${minutes}:${seconds < 10 ? '0'+seconds : seconds}`;
+
+            time--;
+
+            if(time < 0){
+
+                clearInterval(timer);
+
+                alert("Time is up! Quiz auto-submitted.");
+
+                submitQuiz();
+
+            }
+
+        }
+
+    },1000);
+
+}
+
+// ===============================
+// PAUSE TIMER
+// ===============================
+
+function pauseTimer(){
+
+    if(submitted) return;
+
+    isPaused = true;
+
+    document.getElementById("pauseBtn").disabled = true;
+
+    document.getElementById("resumeBtn").disabled = false;
+
+    // Disable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.add("disabled-option");
+    });
+
+    // Disable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = true;
+        btn.classList.add("disabled-btn");
+    });
+
+}
+// ===============================
+// RESUME TIMER
+// ===============================
+
+function resumeTimer(){
+
+    if(submitted) return;
+
+    isPaused = false;
+
+    document.getElementById("pauseBtn").disabled = false;
+
+    document.getElementById("resumeBtn").disabled = true;
+
+    // Enable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.remove("disabled-option");
+    });
+
+    // Enable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = false;
+        btn.classList.remove("disabled-btn");
+    });
+
+}
+// ===============================
+
+loadQuiz();
+
+startTimer();
+
+</script>
+
+</body>
+</html>
